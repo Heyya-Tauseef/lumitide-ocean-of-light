@@ -112,6 +112,7 @@ function TidePage() {
           />
         )}
         {phase === "sailing" && <SailingScene message={message} />}
+        {phase === "arriving" && <ArrivingScene />}
         {phase === "received" && received && analysis && (
           <ReceivedScene
             sentRegion={analysis.region}
