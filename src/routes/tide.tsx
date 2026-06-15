@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { OceanScene } from "@/components/ocean-scene";
 import { releaseBottle, type BottleAnalysis } from "@/lib/lumitide.functions";
 import { getRegion, REGIONS, type RegionId } from "@/lib/regions";
-import bottleImg from "@/assets/bottle.png";
+import bottleImg from "@/assets/bottle-pastel.png";
 
 export const Route = createFileRoute("/tide")({
   head: () => ({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/tide")({
   component: TidePage,
 });
 
-type Phase = "compose" | "sailing" | "received";
+type Phase = "compose" | "sailing" | "arriving" | "received";
 
 const PROMPTS = [
   "Warm tea on rainy days.",
