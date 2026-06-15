@@ -1,47 +1,72 @@
-import beachBg from "@/assets/beach-bg.jpg";
+import type { ReactNode } from "react";
+import bottleImg from "@/assets/bottle-pastel.png";
 
 /**
- * Animated pastel beach scene:
- *  - watercolor beach as static base
- *  - three layered SVG foam waves that crash and recede continuously
- *  - drifting shells / starfish along the shoreline
- *  - sparkles on the sand
+ * Animated storybook shore:
+ *  - no static photo base; the background itself moves
+ *  - layered ocean swells crash onto sand and recede continuously
+ *  - shells, foam, glints, and bottles drift with the same tide
  */
-export function OceanScene({ intensity = 1 }: { intensity?: number }) {
+export function OceanScene({
+  intensity = 1,
+  phase = "compose",
+}: {
+  intensity?: number;
+  phase?: "compose" | "sailing" | "arriving" | "received";
+}) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ocean-scene ocean-scene--${phase}`}
       style={{ opacity: intensity }}
     >
-      <img
-        src={beachBg}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#bfe8fb_0%,#eaf8ff_24%,#a6ddea_45%,#f7dfaa_78%,#efc98a_100%)]" />
+      <div className="animate-sun-breathe absolute top-[8%] right-[14%] h-32 w-32 rounded-full bg-[#fff1aa]/80 blur-xl" />
+      <div className="animate-cloud-slow absolute top-[10%] left-[-18rem] h-16 w-72 rounded-full bg-white/65 blur-md" />
+      <div className="animate-cloud-slower absolute top-[20%] left-[-22rem] h-12 w-96 rounded-full bg-white/45 blur-lg" />
 
-      {/* Animated foam wave layers — ride across the diagonal shoreline */}
-      <FoamLayer top="20%" duration="9s" delay="0s" opacity={0.95} />
-      <FoamLayer top="32%" duration="13s" delay="-3s" opacity={0.75} />
-      <FoamLayer top="44%" duration="17s" delay="-7s" opacity={0.55} />
+      <div className="absolute inset-x-0 top-[23%] bottom-[16%] overflow-hidden">
+        <div className="animate-sea-breathe absolute inset-0 bg-[linear-gradient(180deg,rgba(82,180,211,0.9)_0%,rgba(66,166,197,0.78)_42%,rgba(52,144,179,0.62)_100%)]" />
+        <div className="animate-current absolute inset-0 opacity-40" />
+        <Glint top="18%" delay="-1s" />
+        <Glint top="42%" delay="-5s" />
+        <Glint top="66%" delay="-9s" />
+      </div>
 
-      {/* Drifting shells / starfish along the shore */}
-      <DriftItem top="58%" duration="38s" delay="-2s">
+      <div className="absolute inset-x-0 bottom-0 h-[54%] bg-[linear-gradient(155deg,rgba(247,223,170,0)_0%,rgba(247,223,170,0.78)_36%,rgba(239,201,138,0.96)_100%)]" />
+
+      <CrashingWave className="bottom-[30%] animate-crash-a" opacity={0.72} tint="a" />
+      <CrashingWave className="bottom-[20%] animate-crash-b" opacity={0.86} tint="b" />
+      <CrashingWave className="bottom-[10%] animate-crash-c" opacity={0.96} tint="c" />
+      <FoamStreak className="bottom-[37%] animate-foam-drift-a" />
+      <FoamStreak className="bottom-[26%] animate-foam-drift-b" />
+      <FoamStreak className="bottom-[15%] animate-foam-drift-c" />
+
+      <SceneBottle className="animate-bg-bottle-drift left-[8%] bottom-[35%] h-20 opacity-70" delay="-9s" />
+      <SceneBottle className="animate-bg-bottle-drift left-[58%] bottom-[24%] h-16 opacity-55" delay="-21s" />
+      {(phase === "sailing" || phase === "arriving") && (
+        <SceneBottle
+          className={`left-1/2 bottom-[18%] h-36 drop-shadow-[0_18px_24px_rgba(31,88,111,0.25)] ${
+            phase === "sailing" ? "animate-background-bottle-out" : "animate-background-bottle-in"
+          }`}
+        />
+      )}
+
+      <DriftItem bottom="12%" duration="34s" delay="-2s">
         <Shell />
       </DriftItem>
-      <DriftItem top="72%" duration="46s" delay="-12s">
+      <DriftItem bottom="7%" duration="44s" delay="-12s">
         <Starfish />
       </DriftItem>
-      <DriftItem top="82%" duration="52s" delay="-22s">
+      <DriftItem bottom="18%" duration="50s" delay="-22s">
         <Conch />
       </DriftItem>
-      <DriftItem top="65%" duration="42s" delay="-30s">
+      <DriftItem bottom="4%" duration="39s" delay="-30s">
         <Starfish small />
       </DriftItem>
 
-      {/* Sparkles */}
       {Array.from({ length: 18 }).map((_, i) => {
-        const top = (i * 53) % 95;
+        const top = 58 + ((i * 17) % 38);
         const left = (i * 37) % 95;
         const delay = (i % 6) * 0.5;
         return (
@@ -61,67 +86,114 @@ export function OceanScene({ intensity = 1 }: { intensity?: number }) {
   );
 }
 
-function FoamLayer({
-  top,
-  duration,
-  delay,
+function CrashingWave({
+  className,
   opacity,
+  tint,
 }: {
-  top: string;
-  duration: string;
-  delay: string;
+  className: string;
   opacity: number;
+  tint: "a" | "b" | "c";
 }) {
   return (
-    <div
-      className="animate-wave absolute left-0"
-      style={{
-        top,
-        width: "200%",
-        height: "140px",
-        animationDuration: duration,
-        animationDelay: delay,
-        opacity,
-      }}
-    >
+    <div className={`absolute left-[-10%] h-[34%] w-[120%] ${className}`} style={{ opacity }}>
       <svg
-        viewBox="0 0 1440 140"
+        viewBox="0 0 1440 360"
         preserveAspectRatio="none"
-        width="100%"
-        height="100%"
+        className="h-full w-full"
       >
         <defs>
-          <linearGradient id={`foam-${duration}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.95)" />
-            <stop offset="55%" stopColor="rgba(232,245,252,0.55)" />
-            <stop offset="100%" stopColor="rgba(180,220,240,0)" />
+          <linearGradient id={`wave-${tint}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.98)" />
+            <stop offset="28%" stopColor="rgba(223,248,255,0.92)" />
+            <stop offset="62%" stopColor="rgba(100,192,216,0.72)" />
+            <stop offset="100%" stopColor="rgba(56,150,187,0.08)" />
           </linearGradient>
         </defs>
         <path
-          d="M0,70 C160,120 320,20 540,60 C760,100 920,30 1140,70 C1300,100 1380,50 1440,70 L1440,140 L0,140 Z M1440,70 C1600,120 1760,20 1980,60 C2200,100 2360,30 2580,70 C2740,100 2820,50 2880,70 L2880,140 L1440,140 Z"
-          fill={`url(#foam-${duration})`}
+          d="M0,128 C120,62 238,188 360,105 C498,12 622,166 744,92 C890,0 1030,164 1164,95 C1284,34 1370,78 1440,46 L1440,360 L0,360 Z"
+          fill={`url(#wave-${tint})`}
+        />
+        <path
+          d="M0,98 C140,142 238,56 378,104 C520,154 638,58 792,108 C948,160 1080,50 1240,108 C1328,140 1388,114 1440,94"
+          stroke="rgba(255,255,255,0.96)"
+          strokeWidth="20"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M28,150 C156,188 278,118 402,166 C550,222 690,124 830,176 C994,236 1148,120 1324,170"
+          stroke="rgba(255,255,255,0.55)"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray="38 32"
+          fill="none"
         />
       </svg>
     </div>
   );
 }
 
+function FoamStreak({ className }: { className: string }) {
+  return (
+    <div className={`absolute left-[-15%] h-16 w-[130%] ${className}`}>
+      <svg viewBox="0 0 1200 100" preserveAspectRatio="none" className="h-full w-full">
+        <path
+          d="M0,54 C96,18 184,86 292,48 C404,8 514,84 626,44 C750,0 858,78 980,42 C1088,10 1150,48 1200,32"
+          stroke="rgba(255,255,255,0.85)"
+          strokeWidth="16"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M30,74 C150,42 242,90 360,66 C492,38 578,88 702,64 C832,38 926,86 1058,58"
+          stroke="rgba(255,255,255,0.5)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray="30 24"
+          fill="none"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function Glint({ top, delay }: { top: string; delay: string }) {
+  return (
+    <span
+      className="animate-water-glint absolute left-[-20%] h-px w-52 bg-white/80 shadow-[0_0_20px_rgba(255,255,255,0.9)]"
+      style={{ top, animationDelay: delay }}
+    />
+  );
+}
+
+function SceneBottle({ className, delay = "0s" }: { className: string; delay?: string }) {
+  return (
+    <img
+      src={bottleImg}
+      alt=""
+      className={`absolute w-auto ${className}`}
+      style={{ animationDelay: delay }}
+    />
+  );
+}
+
 function DriftItem({
-  top,
+  bottom,
   duration,
   delay,
   children,
 }: {
-  top: string;
+  bottom: string;
   duration: string;
   delay: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div
-      className="animate-drift absolute"
+      className="animate-shell-drift absolute"
       style={{
-        top,
+        bottom,
         animationDuration: duration,
         animationDelay: delay,
       }}
