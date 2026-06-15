@@ -224,37 +224,82 @@ function ComposeCard({
   );
 }
 
-/* ----------------------------- Sailing ----------------------------- */
+/* ----------------------------- Sailing (wave out) ----------------------------- */
+
+function FoamWave({ direction }: { direction: "up" | "down" }) {
+  return (
+    <div
+      className={`pointer-events-none absolute inset-x-0 ${
+        direction === "up" ? "animate-foam-up bottom-0" : "animate-foam-down top-0"
+      }`}
+      style={{ height: "120%" }}
+    >
+      <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="h-full w-full">
+        <defs>
+          <linearGradient id="foamGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.95)" />
+            <stop offset="60%" stopColor="rgba(230,245,255,0.7)" />
+            <stop offset="100%" stopColor="rgba(180,220,240,0.2)" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,80 C120,140 240,30 400,90 C560,150 680,40 800,90 L800,400 L0,400 Z"
+          fill="url(#foamGrad)"
+        />
+        <path
+          d="M0,120 C140,180 260,70 420,130 C580,190 700,80 800,140 L800,400 L0,400 Z"
+          fill="rgba(255,255,255,0.55)"
+        />
+      </svg>
+    </div>
+  );
+}
 
 function SailingScene({ message }: { message: string }) {
   return (
-    <div className="animate-fade-up flex w-full flex-col items-center text-center">
-      <div className="relative h-72 w-full max-w-3xl">
-        {/* Ripples */}
-        {[0, 0.6, 1.2].map((d, i) => (
-          <span
-            key={i}
-            className="animate-ripple absolute top-1/2 left-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-seafoam/40"
-            style={{ animationDelay: `${d}s` }}
-          />
-        ))}
+    <div className="animate-fade-up relative flex w-full flex-col items-center text-center">
+      <div className="relative h-[60vh] w-full max-w-3xl overflow-hidden">
+        <FoamWave direction="up" />
         <img
           src={bottleImg}
           alt=""
           width={400}
           height={600}
-          className="animate-float absolute top-1/2 left-1/2 h-56 w-auto -translate-x-1/2 -translate-y-1/2"
+          className="animate-bottle-out absolute bottom-8 left-1/2 h-48 w-auto"
           style={{
-            filter: "drop-shadow(0 0 30px rgba(253,224,71,0.5))",
+            filter: "drop-shadow(0 10px 20px rgba(28,78,122,0.25))",
           }}
         />
       </div>
-      <p className="font-display mt-6 text-2xl italic text-moonlight md:text-3xl">
-        Your bottle is sailing…
+      <p className="font-display mt-2 text-2xl italic text-moonlight md:text-3xl">
+        A wave carries your bottle out to sea…
       </p>
       <p className="mt-3 max-w-md text-sm text-moonlight/55">
         “{message.slice(0, 90)}
         {message.length > 90 ? "…" : ""}”
+      </p>
+    </div>
+  );
+}
+
+function ArrivingScene() {
+  return (
+    <div className="animate-fade-up relative flex w-full flex-col items-center text-center">
+      <div className="relative h-[60vh] w-full max-w-3xl overflow-hidden">
+        <FoamWave direction="down" />
+        <img
+          src={bottleImg}
+          alt=""
+          width={400}
+          height={600}
+          className="animate-bottle-in absolute bottom-8 left-1/2 h-48 w-auto"
+          style={{
+            filter: "drop-shadow(0 10px 24px rgba(28,78,122,0.3))",
+          }}
+        />
+      </div>
+      <p className="font-display mt-2 text-2xl italic text-moonlight md:text-3xl">
+        A bottle washes onto the shore for you…
       </p>
     </div>
   );
