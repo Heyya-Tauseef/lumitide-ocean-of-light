@@ -50,12 +50,16 @@ function TidePage() {
         setPhase("compose");
         return;
       }
-      // Sail animation, then reveal
+      // Wave carries bottle away…
       setPhase("sailing");
+      window.setTimeout(() => {
+        // …new wave brings a bottle to shore
+        setPhase("arriving");
+      }, 2400);
       window.setTimeout(() => {
         setReceived(result.receivedBottle);
         setPhase("received");
-      }, 2600);
+      }, 4800);
     },
   });
 
