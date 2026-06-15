@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { OceanScene } from "@/components/ocean-scene";
 import { releaseBottle, type BottleAnalysis } from "@/lib/lumitide.functions";
 import { getRegion, REGIONS, type RegionId } from "@/lib/regions";
-import bottleImg from "@/assets/bottle-pastel.png";
 
 export const Route = createFileRoute("/tide")({
   head: () => ({
@@ -84,7 +83,7 @@ function TidePage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      <OceanScene intensity={1} />
+      <OceanScene intensity={1} phase={phase} />
 
       <header className="fixed top-0 z-40 flex w-full items-center justify-between px-6 py-5 md:px-10">
         <Link to="/" className="flex items-center gap-2">
@@ -226,55 +225,13 @@ function ComposeCard({
 
 /* ----------------------------- Sailing (wave out) ----------------------------- */
 
-function FoamWave({ direction }: { direction: "up" | "down" }) {
-  return (
-    <div
-      className={`pointer-events-none absolute inset-x-0 ${
-        direction === "up" ? "animate-foam-up bottom-0" : "animate-foam-down top-0"
-      }`}
-      style={{ height: "120%" }}
-    >
-      <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="h-full w-full">
-        <defs>
-          <linearGradient id="foamGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.95)" />
-            <stop offset="60%" stopColor="rgba(230,245,255,0.7)" />
-            <stop offset="100%" stopColor="rgba(180,220,240,0.2)" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0,80 C120,140 240,30 400,90 C560,150 680,40 800,90 L800,400 L0,400 Z"
-          fill="url(#foamGrad)"
-        />
-        <path
-          d="M0,120 C140,180 260,70 420,130 C580,190 700,80 800,140 L800,400 L0,400 Z"
-          fill="rgba(255,255,255,0.55)"
-        />
-      </svg>
-    </div>
-  );
-}
-
 function SailingScene({ message }: { message: string }) {
   return (
-    <div className="animate-fade-up relative flex w-full flex-col items-center text-center">
-      <div className="relative h-[60vh] w-full max-w-3xl overflow-hidden">
-        <FoamWave direction="up" />
-        <img
-          src={bottleImg}
-          alt=""
-          width={400}
-          height={600}
-          className="animate-bottle-out absolute bottom-8 left-1/2 h-48 w-auto"
-          style={{
-            filter: "drop-shadow(0 10px 20px rgba(28,78,122,0.25))",
-          }}
-        />
-      </div>
-      <p className="font-display mt-2 text-2xl italic text-moonlight md:text-3xl">
+    <div className="animate-fade-up relative flex min-h-[58vh] w-full flex-col items-center justify-end pb-10 text-center">
+      <p className="glass-strong rounded-full px-6 py-3 font-display text-2xl font-bold italic text-moonlight md:text-3xl">
         A wave carries your bottle out to sea…
       </p>
-      <p className="mt-3 max-w-md text-sm text-moonlight/55">
+      <p className="mt-3 max-w-md rounded-full bg-white/70 px-5 py-2 text-sm font-bold text-moonlight/70 shadow-sm">
         “{message.slice(0, 90)}
         {message.length > 90 ? "…" : ""}”
       </p>
@@ -284,21 +241,8 @@ function SailingScene({ message }: { message: string }) {
 
 function ArrivingScene() {
   return (
-    <div className="animate-fade-up relative flex w-full flex-col items-center text-center">
-      <div className="relative h-[60vh] w-full max-w-3xl overflow-hidden">
-        <FoamWave direction="down" />
-        <img
-          src={bottleImg}
-          alt=""
-          width={400}
-          height={600}
-          className="animate-bottle-in absolute bottom-8 left-1/2 h-48 w-auto"
-          style={{
-            filter: "drop-shadow(0 10px 24px rgba(28,78,122,0.3))",
-          }}
-        />
-      </div>
-      <p className="font-display mt-2 text-2xl italic text-moonlight md:text-3xl">
+    <div className="animate-fade-up relative flex min-h-[58vh] w-full flex-col items-center justify-end pb-10 text-center">
+      <p className="glass-strong rounded-full px-6 py-3 font-display text-2xl font-bold italic text-moonlight md:text-3xl">
         A bottle washes onto the shore for you…
       </p>
     </div>
