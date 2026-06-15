@@ -17,8 +17,8 @@ const ReleaseInput = z.object({
 
 const AnalysisSchema = z.object({
   safetyVerdict: z.enum(["safe", "soften"]),
-  safetyReason: z.string().max(200),
-  rewriteSuggestion: z.string().max(600),
+  safetyReason: z.string(),
+  rewriteSuggestion: z.string(),
   region: z.enum([
     "calm-lagoon",
     "emerald-bay",
@@ -27,8 +27,8 @@ const AnalysisSchema = z.object({
     "golden-current",
     "healing-cove",
   ]),
-  emotions: z.array(z.string().max(24)).max(4),
-  summary: z.string().max(140),
+  emotions: z.array(z.string()),
+  summary: z.string(),
 });
 
 export type BottleAnalysis = z.infer<typeof AnalysisSchema>;
