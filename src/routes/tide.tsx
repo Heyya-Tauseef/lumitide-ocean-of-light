@@ -157,13 +157,13 @@ function ComposeCard({
     <div className="animate-fade-up grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.2fr_1fr]">
       {/* Left: narrative */}
       <div>
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-seafoam/30 bg-seafoam/5 px-4 py-1.5 font-mono text-[10px] tracking-[0.25em] text-seafoam uppercase">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#e8748c]/40 bg-white/70 px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.25em] text-[#e8748c] uppercase shadow-sm">
           Release a Bottle
         </span>
-        <h1 className="font-display text-balance text-4xl leading-tight italic md:text-6xl">
+        <h1 className="font-display text-balance text-4xl leading-tight font-bold italic text-moonlight md:text-6xl">
           What would you like to send into the tide today?
         </h1>
-        <p className="mt-4 max-w-md text-moonlight/55">
+        <p className="mt-4 max-w-md font-medium text-moonlight/80">
           Your bottle is anonymous. AI will read its heart, place it in the
           right ocean region, and send back a gentle bottle from a kindred
           soul.
@@ -174,7 +174,7 @@ function ComposeCard({
             <button
               key={p}
               onClick={() => setMessage(p)}
-              className="glass rounded-full px-4 py-1.5 text-xs text-moonlight/70 transition-colors hover:bg-white/10 hover:text-moonlight"
+              className="glass rounded-full px-4 py-1.5 text-xs font-semibold text-moonlight transition-colors hover:bg-white/90"
             >
               {p}
             </button>
@@ -186,12 +186,12 @@ function ComposeCard({
       <div className="glass-strong relative overflow-hidden rounded-[2rem] p-7 shadow-2xl md:p-8">
         <div
           className="absolute -top-16 -right-16 h-48 w-48 rounded-full opacity-60 blur-3xl"
-          style={{ background: "rgba(167,215,197,0.35)" }}
+          style={{ background: "rgba(244,168,126,0.5)" }}
         />
         <div className="relative">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-xl italic">Your message</h2>
-            <span className="rounded-full bg-seafoam/10 px-3 py-1 text-[10px] font-semibold tracking-wider text-seafoam uppercase ring-1 ring-seafoam/30">
+            <h2 className="font-display text-xl font-bold italic text-moonlight">Your message</h2>
+            <span className="rounded-full bg-[#6fc3b4]/20 px-3 py-1 text-[10px] font-bold tracking-wider text-[#2e8a78] uppercase ring-1 ring-[#6fc3b4]/40">
               Anonymous
             </span>
           </div>
@@ -200,10 +200,10 @@ function ComposeCard({
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, 600))}
             placeholder="I hope your heart feels a little lighter tomorrow..."
-            className="min-h-[180px] w-full resize-none rounded-2xl border border-white/10 bg-white/5 p-5 text-moonlight placeholder:text-moonlight/30 focus:border-seafoam/40 focus:ring-2 focus:ring-seafoam/30 focus:outline-none"
+            className="min-h-[180px] w-full resize-none rounded-2xl border-2 border-white/80 bg-white/70 p-5 font-medium text-moonlight placeholder:text-moonlight/40 focus:border-[#6fc3b4]/60 focus:ring-2 focus:ring-[#6fc3b4]/40 focus:outline-none"
           />
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-moonlight/40">
+          <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-moonlight/70">
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-healing shadow-[0_0_8px_var(--healing)]" />
               Ocean Guardian active
@@ -214,9 +214,9 @@ function ComposeCard({
           <button
             onClick={onRelease}
             disabled={!message.trim() || pending}
-            className="mt-6 w-full rounded-full bg-gradient-to-r from-seafoam to-[#7dc3ad] py-4 font-semibold text-ocean-deep shadow-[0_0_30px_rgba(167,215,197,0.4)] transition-all hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 w-full rounded-full bg-gradient-to-r from-[#f4a87e] via-[#e8748c] to-[#c9a0e6] py-4 text-base font-bold text-white shadow-[0_8px_24px_rgba(232,116,140,0.45)] transition-all hover:scale-[1.02] hover:shadow-[0_10px_30px_rgba(232,116,140,0.6)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {pending ? "Reading your bottle…" : "Release into the Tide"}
+            {pending ? "Reading your bottle…" : "🐚 Release into the Tide"}
           </button>
         </div>
       </div>
