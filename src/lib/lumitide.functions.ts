@@ -83,12 +83,27 @@ ${regionList()}
 
 Be warm, brief, never clinical. Never name diagnoses.`;
 
-    const { object: analysis } = await generateObject({
+    const { text } = await generateText({
       model: gateway(MODEL),
       system,
-      prompt: `Message:\n"""${data.message}"""`,
-      schema: AnalysisSchema,
+      prompt: `Message:\n"""${data.message}"""\n\nRespond ONLY with a JSON object matching this TypeScript type (no markdown, no code fences):\n{ "safetyVerdict": "safe" | "soften", "safetyReason": string, "rewriteSuggestion": string, "region": "calm-lagoon" | "emerald-bay" | "twilight-sea" | "deep-ocean" | "golden-current" | "healing-cove", "emotions": string[], "summary": string }`,
     });
+
+    // Strip code fences if the model added them, then parse + validate.
+    const cleaned = text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error("AI returned non-JSON response");
+      parsed = JSON.parse(m[0]);
+    }
+    const analysis = AnalysisSchema.parse(parsed);
 
     // Pick a received bottle from a *different* tone family when possible to
     // encourage supportive matching (heavy → healing, hopeful → grateful, etc.).
