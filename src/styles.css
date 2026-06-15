@@ -154,6 +154,31 @@
   0% { transform: scale(0.4); opacity: 0.7; }
   100% { transform: scale(3.5); opacity: 0; }
 }
+@keyframes bottle-out {
+  0% { transform: translate(-50%, 0) rotate(-4deg) scale(1); opacity: 1; }
+  35% { transform: translate(-50%, -30vh) rotate(8deg) scale(0.9); opacity: 1; }
+  100% { transform: translate(-50%, -80vh) rotate(22deg) scale(0.4); opacity: 0; }
+}
+@keyframes bottle-in {
+  0% { transform: translate(-50%, -80vh) rotate(-22deg) scale(0.4); opacity: 0; }
+  60% { transform: translate(-50%, -12vh) rotate(4deg) scale(0.95); opacity: 1; }
+  100% { transform: translate(-50%, 0) rotate(-2deg) scale(1); opacity: 1; }
+}
+@keyframes foam-wash-up {
+  0% { transform: translateY(80%) scaleY(0.6); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translateY(-100%) scaleY(1.3); opacity: 0; }
+}
+@keyframes foam-wash-down {
+  0% { transform: translateY(-100%) scaleY(1.3); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translateY(80%) scaleY(0.6); opacity: 0; }
+}
+
+.animate-bottle-out { animation: bottle-out 2.4s cubic-bezier(0.5, 0, 0.7, 1) forwards; }
+.animate-bottle-in { animation: bottle-in 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) forwards; }
+.animate-foam-up { animation: foam-wash-up 2.4s ease-in-out forwards; }
+.animate-foam-down { animation: foam-wash-down 2.4s ease-in-out forwards; }
 
 .animate-float { animation: float-y 6s var(--ease-gentle) infinite; }
 .animate-bob { animation: bob 4s ease-in-out infinite; }
