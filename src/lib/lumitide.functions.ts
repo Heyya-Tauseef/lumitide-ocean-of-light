@@ -83,14 +83,12 @@ ${regionList()}
 
 Be warm, brief, never clinical. Never name diagnoses.`;
 
-    const { output } = await generateText({
+    const { object: analysis } = await generateObject({
       model: gateway(MODEL),
       system,
       prompt: `Message:\n"""${data.message}"""`,
-      experimental_output: Output.object({ schema: AnalysisSchema }),
+      schema: AnalysisSchema,
     });
-
-    const analysis = output as BottleAnalysis;
 
     // Pick a received bottle from a *different* tone family when possible to
     // encourage supportive matching (heavy → healing, hopeful → grateful, etc.).
