@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
 
 function LandingPage() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-moonlight">
+    <div className="relative min-h-screen overflow-x-hidden text-[#1f586f]">
       <OceanScene />
       <SiteNav />
 
@@ -42,20 +42,20 @@ function LandingPage() {
             <br />
             drift beyond the horizon.
           </h1>
-          <p className="text-pretty mx-auto mt-8 max-w-xl text-lg leading-relaxed text-moonlight/65 md:text-xl">
+          <p className="text-pretty mx-auto mt-8 max-w-xl text-lg font-medium leading-relaxed text-[#1f586f]/80 md:text-xl">
             Share a comforting thought. Receive one in return. Experience
             meaningful emotional connections through the tide.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
               to="/onboarding"
-              className="rounded-full bg-moonlight px-10 py-4 font-semibold text-ocean-deep shadow-xl transition-all hover:scale-105 hover:bg-seafoam active:scale-95"
+              className="rounded-full bg-gradient-to-r from-[#f4a87e] via-[#e8748c] to-[#c9a0e6] px-10 py-4 font-bold text-white shadow-[0_10px_30px_rgba(232,116,140,0.45)] transition-all hover:scale-105 active:scale-95"
             >
               Enter Lumitide
             </Link>
             <a
               href="#ai"
-              className="glass rounded-full px-10 py-4 font-medium text-moonlight transition-all hover:bg-white/10"
+              className="rounded-full border-2 border-white/80 bg-white/60 px-10 py-4 font-semibold text-[#1f586f] backdrop-blur-md transition-all hover:bg-white/80"
             >
               Learn More
             </a>
