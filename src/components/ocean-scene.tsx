@@ -1,11 +1,11 @@
-import bottleImg from "@/assets/bottle-pastel.png";
 import beachVideo from "@/assets/beach-loop.mp4.asset.json";
 import beachPoster from "@/assets/beach-ref.jpg.asset.json";
+import logoMark from "@/assets/lumitide-mark.png";
+import bottleImg from "@/assets/bottle-pastel.png";
 
 /**
- * Photorealistic animated shoreline.
- * A looping cinematic beach video is the live background; bottles ride
- * the same wave motion when sending/receiving messages.
+ * Photorealistic animated shoreline backdrop.
+ * Bottles only appear in the foreground during the send/receive phases.
  */
 export function OceanScene({
   intensity = 1,
@@ -20,8 +20,18 @@ export function OceanScene({
       className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ocean-scene ocean-scene--${phase}`}
       style={{ opacity: intensity }}
     >
+      {/* Soft pastel sky/sand backdrop so the video can sit un-cropped */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 0%, #ffe8c9 0%, #ffd9b8 28%, #f9c9b0 55%, #f6b59a 100%)",
+        }}
+      />
+
       <video
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-x-0 bottom-0 top-[12%] h-[88%] w-full object-cover"
+        style={{ objectPosition: "center 35%" }}
         src={(beachVideo as { url: string }).url}
         poster={(beachPoster as { url: string }).url}
         autoPlay
@@ -30,22 +40,12 @@ export function OceanScene({
         playsInline
         preload="auto"
       />
-      {/* Light pastel wash to lift text contrast without darkening the scene */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,235,0.18)_0%,rgba(255,247,235,0)_30%,rgba(255,237,214,0.18)_100%)]" />
 
-      {/* Ambient drifting bottles in the background ocean */}
-      <img
-        src={bottleImg}
-        alt=""
-        className="animate-bg-bottle-drift absolute left-[8%] bottom-[34%] h-16 opacity-70"
-        style={{ animationDelay: "-9s" }}
-      />
-      <img
-        src={bottleImg}
-        alt=""
-        className="animate-bg-bottle-drift absolute left-[58%] bottom-[22%] h-12 opacity-55"
-        style={{ animationDelay: "-21s" }}
-      />
+      {/* Pastel sky band that fades into the top of the video to hide the seam */}
+      <div className="absolute inset-x-0 top-0 h-[28%] bg-[linear-gradient(180deg,rgba(255,232,201,1)_0%,rgba(255,232,201,0.85)_45%,rgba(255,232,201,0)_100%)]" />
+
+      {/* Gentle warm wash for contrast */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,235,0.12)_0%,rgba(255,247,235,0)_30%,rgba(255,237,214,0.18)_100%)]" />
 
       {/* Foreground bottle synchronized with send/receive phases */}
       {(phase === "sailing" || phase === "arriving") && (
@@ -63,21 +63,30 @@ export function OceanScene({
 
 export function SiteNav() {
   return (
-    <nav className="fixed top-0 z-50 flex w-full items-center justify-between px-6 py-5 md:px-10">
-      <a href="/" className="flex items-center gap-2">
+    <nav className="fixed top-4 left-4 z-50 md:top-6 md:left-8">
+      <a
+        href="/"
+        className="group relative flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-transform hover:-rotate-1"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(255,232,201,0.88) 100%)",
+          border: "1.5px solid rgba(255,255,255,0.9)",
+          boxShadow:
+            "0 10px 30px rgba(244,168,126,0.25), inset 0 1px 0 rgba(255,255,255,0.9)",
+        }}
+      >
         <span
-          className="inline-block h-3 w-3 rounded-full bg-[#6fc3b4]"
-          style={{ boxShadow: "0 0 14px rgba(111,195,180,0.8)" }}
+          className="absolute -inset-px -z-10 rounded-2xl opacity-60 blur-md"
+          style={{ background: "linear-gradient(135deg,#f4a87e,#6fc3b4)" }}
         />
-        <span className="font-display text-2xl font-bold italic tracking-tight text-[#1f586f] drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
+        <img
+          src={logoMark}
+          alt=""
+          className="h-8 w-8 drop-shadow-[0_2px_4px_rgba(31,88,111,0.18)]"
+        />
+        <span className="font-display text-2xl font-bold italic tracking-tight text-[#1c4e7a]">
           Lumitide
         </span>
-      </a>
-      <a
-        href="/tide"
-        className="rounded-full bg-gradient-to-r from-[#f4a87e] to-[#e8748c] px-5 py-2 text-sm font-bold text-white shadow-[0_6px_20px_rgba(232,116,140,0.45)] transition-transform hover:scale-105 active:scale-95"
-      >
-        Enter
       </a>
     </nav>
   );
