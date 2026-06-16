@@ -1,6 +1,6 @@
 import bottleImg from "@/assets/bottle-pastel.png";
 import beachVideo from "@/assets/beach-loop.mp4.asset.json";
-import beachPoster from "@/assets/beach-realistic.jpg";
+import beachPoster from "@/assets/beach-ref.jpg.asset.json";
 
 /**
  * Photorealistic animated shoreline.
@@ -23,7 +23,7 @@ export function OceanScene({
       <video
         className="absolute inset-0 h-full w-full object-cover"
         src={(beachVideo as { url: string }).url}
-        poster={beachPoster}
+        poster={(beachPoster as { url: string }).url}
         autoPlay
         muted
         loop
