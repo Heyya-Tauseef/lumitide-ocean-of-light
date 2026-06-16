@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OceanScene, SiteNav } from "@/components/ocean-scene";
 import { REGIONS } from "@/lib/regions";
-import planktonImg from "@/assets/plankton.jpg";
-import bottleImg from "@/assets/bottle.png";
+import planktonImg from "@/assets/landing-bottle.jpg";
+import bottleImg from "@/assets/bottle-pastel.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
