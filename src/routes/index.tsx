@@ -186,11 +186,11 @@ function LandingPage() {
           <div className="mt-10 flex flex-col items-center justify-center gap-6 sm:flex-row">
             <Link
               to="/onboarding"
-              className="rounded-full bg-seafoam px-12 py-5 font-semibold text-ocean-deep shadow-[0_0_30px_rgba(167,215,197,0.4)] transition-all hover:scale-105 active:scale-95"
+              className="rounded-full bg-gradient-to-r from-[#f4a87e] via-[#e8748c] to-[#c9a0e6] px-12 py-5 font-bold text-white shadow-[0_10px_30px_rgba(232,116,140,0.45)] transition-all hover:scale-105 active:scale-95"
             >
               Launch a Bottle
             </Link>
-            <p className="text-sm font-medium tracking-wide text-moonlight/40">
+            <p className="text-sm font-semibold tracking-wide text-[#1f586f]/70">
               No accounts. No identities. Just feelings.
             </p>
           </div>
