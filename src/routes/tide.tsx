@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { OceanScene } from "@/components/ocean-scene";
+import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
 import { releaseBottle, type BottleAnalysis } from "@/lib/lumitide.functions";
-import { getRegion, REGIONS, type RegionId } from "@/lib/regions";
+import { getRegion, type RegionId } from "@/lib/regions";
 import bottleImg from "@/assets/bottle-pastel.png";
+import scrollRolled from "@/assets/scroll-rolled.png";
+import parchment from "@/assets/parchment.jpg";
 
 export const Route = createFileRoute("/tide")({
   head: () => ({
@@ -14,7 +16,7 @@ export const Route = createFileRoute("/tide")({
       {
         name: "description",
         content:
-          "Release a bottle into the bioluminescent sea. Receive one back, gently matched by AI.",
+          "Pen a thought on parchment, seal it in a bottle, and let the tide carry it away.",
       },
     ],
   }),
@@ -30,6 +32,53 @@ const PROMPTS = [
   "I'm tired but I'm still here.",
 ];
 
+/* ---------- Reusable parchment surface ---------- */
+function ParchmentSurface({
+  children,
+  className = "",
+  style,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div
+      className={`relative ${className}`}
+      style={{
+        backgroundImage: `url(${parchment})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        borderRadius: "0.5rem",
+        boxShadow:
+          "0 30px 60px rgba(74,40,15,0.35), inset 0 0 80px rgba(120,60,20,0.18)",
+        ...style,
+      }}
+    >
+      {/* Scroll wooden rods top + bottom */}
+      <div
+        aria-hidden
+        className="absolute -top-3 left-[-2%] right-[-2%] h-6 rounded-full"
+        style={{
+          background:
+            "linear-gradient(180deg,#a36a3a 0%,#6b3d1c 50%,#3d1f0a 100%)",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.35)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute -bottom-3 left-[-2%] right-[-2%] h-6 rounded-full"
+        style={{
+          background:
+            "linear-gradient(180deg,#a36a3a 0%,#6b3d1c 50%,#3d1f0a 100%)",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.35)",
+        }}
+      />
+      {children}
+    </div>
+  );
+}
+
 function TidePage() {
   const release = useServerFn(releaseBottle);
   const [message, setMessage] = useState("");
@@ -40,6 +89,7 @@ function TidePage() {
     region: RegionId;
   } | null>(null);
   const [guardianOpen, setGuardianOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (text: string) => release({ data: { message: text } }),
@@ -50,14 +100,11 @@ function TidePage() {
         setPhase("compose");
         return;
       }
-      // Wave carries bottle away…
       setPhase("sailing");
-      window.setTimeout(() => {
-        // …new wave brings a bottle to shore
-        setPhase("arriving");
-      }, 2400);
+      window.setTimeout(() => setPhase("arriving"), 2400);
       window.setTimeout(() => {
         setReceived(result.receivedBottle);
+        setOpened(false);
         setPhase("received");
       }, 4800);
     },
@@ -67,6 +114,7 @@ function TidePage() {
     if (!message.trim() || mutation.isPending) return;
     setReceived(null);
     setAnalysis(null);
+    setOpened(false);
     mutation.mutate(message.trim());
   }
 
@@ -79,32 +127,18 @@ function TidePage() {
     setMessage("");
     setAnalysis(null);
     setReceived(null);
+    setOpened(false);
     setPhase("compose");
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden text-[#1c4e7a]">
       <OceanScene intensity={1} phase={phase} />
+      <SiteNav />
 
-      <header className="fixed top-0 z-40 flex w-full items-center justify-between px-6 py-5 md:px-10">
-        <Link to="/" className="flex items-center gap-2">
-          <span
-            className="inline-block h-3 w-3 rounded-full bg-seafoam"
-            style={{ boxShadow: "0 0 14px rgba(167,215,197,0.7)" }}
-          />
-          <span className="font-display text-2xl italic tracking-tight">
-            Lumitide
-          </span>
-        </Link>
-        <span className="glass hidden rounded-full px-4 py-1.5 font-mono text-[10px] tracking-[0.25em] text-seafoam uppercase md:inline-flex">
-          <span className="mr-2 h-1.5 w-1.5 self-center rounded-full bg-seafoam shadow-[0_0_8px_rgba(167,215,197,0.8)]" />
-          The Tide is Open
-        </span>
-      </header>
-
-      <main className="relative z-20 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center justify-center gap-10 px-5 pt-24 pb-28 md:pb-12">
+      <main className="relative z-20 mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center gap-10 px-5 pt-28 pb-20">
         {phase === "compose" && (
-          <ComposeCard
+          <ComposeScroll
             message={message}
             setMessage={setMessage}
             onRelease={handleRelease}
@@ -114,11 +148,11 @@ function TidePage() {
         {phase === "sailing" && <SailingScene message={message} />}
         {phase === "arriving" && <ArrivingScene />}
         {phase === "received" && received && analysis && (
-          <ReceivedScene
+          <ReceivedScroll
             sentRegion={analysis.region}
-            sentEmotions={analysis.emotions}
-            sentSummary={analysis.summary}
             received={received}
+            opened={opened}
+            onOpen={() => setOpened(true)}
             onAgain={reset}
           />
         )}
@@ -129,6 +163,8 @@ function TidePage() {
           </p>
         )}
       </main>
+
+      <SiteFooter />
 
       <GuardianModal
         open={guardianOpen}
@@ -142,7 +178,7 @@ function TidePage() {
 
 /* ----------------------------- Compose ----------------------------- */
 
-function ComposeCard({
+function ComposeScroll({
   message,
   setMessage,
   onRelease,
@@ -153,60 +189,60 @@ function ComposeCard({
   onRelease: () => void;
   pending: boolean;
 }) {
+  const rollingOut = pending;
   return (
-    <div className="animate-fade-up grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.2fr_1fr]">
-      {/* Left: narrative */}
-      <div>
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#e8748c]/40 bg-white/70 px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.25em] text-[#e8748c] uppercase shadow-sm">
-          Release a Bottle
+    <div className="animate-fade-up w-full max-w-2xl">
+      <div className="mb-8 text-center">
+        <span
+          className="inline-flex -rotate-2 items-center gap-2 px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.3em] text-[#7a3f2a] uppercase"
+          style={{
+            background: "linear-gradient(180deg,#fff4dd 0%,#ffe1bd 100%)",
+            border: "1.5px dashed rgba(122,63,42,0.35)",
+            boxShadow: "2px 4px 0 rgba(122,63,42,0.12)",
+          }}
+        >
+          Pen a thought · seal it · cast it
         </span>
-        <h1 className="font-display text-balance text-4xl leading-tight font-bold italic text-moonlight md:text-6xl">
-          What would you like to send into the tide today?
-        </h1>
-        <p className="mt-4 max-w-md font-medium text-moonlight/80">
-          Your bottle is anonymous. AI will read its heart, place it in the
-          right ocean region, and send back a gentle bottle from a kindred
-          soul.
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {PROMPTS.map((p) => (
-            <button
-              key={p}
-              onClick={() => setMessage(p)}
-              className="glass rounded-full px-4 py-1.5 text-xs font-semibold text-moonlight transition-colors hover:bg-white/90"
-            >
-              {p}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Right: bottle interface */}
-      <div className="glass-strong relative overflow-hidden rounded-[2rem] p-7 shadow-2xl md:p-8">
-        <div
-          className="absolute -top-16 -right-16 h-48 w-48 rounded-full opacity-60 blur-3xl"
-          style={{ background: "rgba(244,168,126,0.5)" }}
-        />
+      <ParchmentSurface
+        className={`px-10 py-12 md:px-14 md:py-14 ${rollingOut ? "animate-scroll-roll-up" : ""}`}
+      >
         <div className="relative">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold italic text-moonlight">Your message</h2>
-            <span className="rounded-full bg-[#6fc3b4]/20 px-3 py-1 text-[10px] font-bold tracking-wider text-[#2e8a78] uppercase ring-1 ring-[#6fc3b4]/40">
-              Anonymous
-            </span>
+          <h2
+            className="font-display text-center text-3xl font-bold italic md:text-4xl"
+            style={{ color: "#4a280f" }}
+          >
+            What would you like to send into the tide?
+          </h2>
+          <p className="mt-3 text-center text-sm font-semibold text-[#6b3d1c]/80">
+            Your message is anonymous. An honest sentence is enough.
+          </p>
+
+          <div className="mt-7 flex flex-wrap justify-center gap-2">
+            {PROMPTS.map((p) => (
+              <button
+                key={p}
+                onClick={() => setMessage(p)}
+                className="rounded-full border border-[#7a3f2a]/30 bg-[#fff4dd]/80 px-3 py-1 text-xs font-semibold text-[#6b3d1c] hover:bg-[#fff4dd]"
+              >
+                {p}
+              </button>
+            ))}
           </div>
 
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, 600))}
-            placeholder="I hope your heart feels a little lighter tomorrow..."
-            className="min-h-[180px] w-full resize-none rounded-2xl border-2 border-white/80 bg-white/70 p-5 font-medium text-moonlight placeholder:text-moonlight/40 focus:border-[#6fc3b4]/60 focus:ring-2 focus:ring-[#6fc3b4]/40 focus:outline-none"
+            placeholder="Dear stranger…"
+            className="mt-6 min-h-[180px] w-full resize-none rounded-md border border-[#7a3f2a]/25 bg-[rgba(255,250,235,0.55)] p-5 font-display text-lg italic text-[#3d1f0a] placeholder:text-[#6b3d1c]/40 focus:border-[#7a3f2a]/60 focus:outline-none"
+            style={{ boxShadow: "inset 0 2px 8px rgba(120,60,20,0.12)" }}
           />
 
-          <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-moonlight/70">
+          <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#6b3d1c]/75">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-healing shadow-[0_0_8px_var(--healing)]" />
-              Ocean Guardian active
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c44569]" />
+              Ocean Guardian watching gently
             </span>
             <span>{message.length}/600</span>
           </div>
@@ -214,36 +250,67 @@ function ComposeCard({
           <button
             onClick={onRelease}
             disabled={!message.trim() || pending}
-            className="mt-6 w-full rounded-full bg-gradient-to-r from-[#f4a87e] via-[#e8748c] to-[#c9a0e6] py-4 text-base font-bold text-white shadow-[0_8px_24px_rgba(232,116,140,0.45)] transition-all hover:scale-[1.02] hover:shadow-[0_10px_30px_rgba(232,116,140,0.6)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-7 w-full rounded-full px-6 py-4 text-base font-bold text-white shadow-[0_12px_30px_rgba(122,63,42,0.45)] transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            style={{
+              background:
+                "linear-gradient(110deg,#a3552a 0%,#c44569 50%,#7a3f2a 100%)",
+            }}
           >
-            {pending ? "Reading your bottle…" : "🐚 Release into the Tide"}
+            {pending ? "Rolling your scroll…" : "🍾 Seal & Cast into the Tide"}
           </button>
         </div>
-      </div>
+      </ParchmentSurface>
     </div>
   );
 }
 
-/* ----------------------------- Sailing (wave out) ----------------------------- */
+/* --------------------------- Sailing / Arriving --------------------------- */
 
 function SailingScene({ message }: { message: string }) {
   return (
-    <div className="animate-fade-up relative flex min-h-[58vh] w-full flex-col items-center justify-end pb-10 text-center">
-      <p className="glass-strong rounded-full px-6 py-3 font-display text-2xl font-bold italic text-moonlight md:text-3xl">
+    <div className="animate-fade-up flex w-full flex-col items-center justify-end gap-4 pb-10 text-center">
+      <img
+        src={scrollRolled}
+        alt=""
+        className="h-28 w-auto animate-float drop-shadow-[0_18px_30px_rgba(74,40,15,0.4)]"
+      />
+      <p
+        className="rounded-full px-6 py-3 font-display text-xl font-bold italic md:text-2xl"
+        style={{
+          background: "rgba(255,244,221,0.92)",
+          color: "#4a280f",
+          border: "1.5px solid rgba(122,63,42,0.25)",
+          boxShadow: "0 10px 30px rgba(122,63,42,0.18)",
+        }}
+      >
         A wave carries your bottle out to sea…
       </p>
-      <p className="mt-3 max-w-md rounded-full bg-white/70 px-5 py-2 text-sm font-bold text-moonlight/70 shadow-sm">
-        “{message.slice(0, 90)}
-        {message.length > 90 ? "…" : ""}”
-      </p>
+      {message && (
+        <p className="max-w-md rounded-full bg-white/75 px-5 py-2 text-sm font-bold text-[#4a280f]/80 shadow-sm">
+          “{message.slice(0, 90)}{message.length > 90 ? "…" : ""}”
+        </p>
+      )}
     </div>
   );
 }
 
 function ArrivingScene() {
   return (
-    <div className="animate-fade-up relative flex min-h-[58vh] w-full flex-col items-center justify-end pb-10 text-center">
-      <p className="glass-strong rounded-full px-6 py-3 font-display text-2xl font-bold italic text-moonlight md:text-3xl">
+    <div className="animate-fade-up flex w-full flex-col items-center justify-end gap-4 pb-10 text-center">
+      <img
+        src={bottleImg}
+        alt=""
+        className="h-28 w-auto animate-float drop-shadow-[0_18px_30px_rgba(28,78,122,0.35)]"
+      />
+      <p
+        className="rounded-full px-6 py-3 font-display text-xl font-bold italic md:text-2xl"
+        style={{
+          background: "rgba(255,244,221,0.92)",
+          color: "#4a280f",
+          border: "1.5px solid rgba(122,63,42,0.25)",
+          boxShadow: "0 10px 30px rgba(122,63,42,0.18)",
+        }}
+      >
         A bottle washes onto the shore for you…
       </p>
     </div>
@@ -252,146 +319,102 @@ function ArrivingScene() {
 
 /* ----------------------------- Received ----------------------------- */
 
-function ReceivedScene({
+function ReceivedScroll({
   sentRegion,
-  sentEmotions,
-  sentSummary,
   received,
+  opened,
+  onOpen,
   onAgain,
 }: {
   sentRegion: RegionId;
-  sentEmotions: string[];
-  sentSummary: string;
   received: { message: string; region: RegionId };
+  opened: boolean;
+  onOpen: () => void;
   onAgain: () => void;
 }) {
-  const sent = getRegion(sentRegion);
   const recv = getRegion(received.region);
-  const [opened, setOpened] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sent = getRegion(sentRegion);
 
-  useEffect(() => {
-    timerRef.current = setTimeout(() => setOpened(true), 700);
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
+  if (!opened) {
+    return (
+      <div className="animate-fade-up flex w-full flex-col items-center text-center">
+        <p className="mb-6 font-mono text-[10px] font-bold tracking-[0.3em] text-[#7a3f2a] uppercase">
+          A message from anonymous
+        </p>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="group relative outline-none"
+          aria-label="Open the message"
+        >
+          <img
+            src={scrollRolled}
+            alt="Rolled scroll sealed with red wax"
+            className="h-64 w-auto animate-scroll-wiggle drop-shadow-[0_24px_40px_rgba(74,40,15,0.45)] transition-transform group-hover:scale-105"
+          />
+        </button>
+        <p
+          className="mt-6 rounded-full px-5 py-2 font-display text-lg font-bold italic"
+          style={{
+            background: "rgba(255,244,221,0.92)",
+            color: "#4a280f",
+            border: "1.5px solid rgba(122,63,42,0.3)",
+            boxShadow: "0 8px 24px rgba(122,63,42,0.2)",
+          }}
+        >
+          ✶ Tap the scroll to unfold ✶
+        </p>
+        <p className="mt-3 text-xs font-semibold text-[#4a280f]/65">
+          drifted in from {recv.emoji} {recv.name}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="animate-fade-up grid w-full grid-cols-1 gap-6 md:grid-cols-2">
-      {/* Sent bottle classification */}
-      <div className="glass rounded-[2rem] p-7">
-        <div className="mb-4 flex items-center justify-between">
-          <span className="font-mono text-[10px] tracking-[0.25em] text-moonlight/40 uppercase">
-            Your bottle sailed to
-          </span>
-          <RegionBadge regionId={sent.id} />
-        </div>
-        <h3 className="font-display text-2xl italic text-moonlight">
-          {sent.name}
-        </h3>
-        <p className="mt-2 text-sm text-moonlight/60">{sentSummary}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {sentEmotions.map((e) => (
-            <span
-              key={e}
-              className="rounded-full bg-white/5 px-3 py-1 text-[11px] text-moonlight/70 ring-1 ring-white/10"
-            >
-              {e}
-            </span>
-          ))}
-        </div>
-        <div className="mt-6 flex items-center gap-2 text-[11px] text-moonlight/40">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-healing" />
-          Emotionally matched to a soul in {recv.name}
-        </div>
+    <div className="animate-fade-up w-full max-w-2xl">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <span className="font-mono text-[10px] font-bold tracking-[0.3em] text-[#7a3f2a] uppercase">
+          From the shores of {recv.emoji} {recv.name}
+        </span>
+        <span className="font-mono text-[10px] tracking-[0.25em] text-[#7a3f2a]/70 uppercase">
+          Yours sailed to {sent.emoji} {sent.name}
+        </span>
       </div>
 
-      {/* Received bottle */}
-      <div
-        className="glass-strong relative overflow-hidden rounded-[2rem] p-7"
-        style={{
-          boxShadow: `0 0 60px ${recv.color}33`,
-        }}
-      >
-        <div
-          className="absolute -top-20 -right-20 h-56 w-56 rounded-full opacity-50 blur-3xl"
-          style={{ background: recv.color }}
-        />
-        <div className="relative">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="font-mono text-[10px] tracking-[0.25em] text-moonlight/40 uppercase">
-              A bottle drifts to you from
-            </span>
-            <RegionBadge regionId={recv.id} />
-          </div>
-
-          <div className="flex flex-col items-center text-center">
-            <img
-              src={bottleImg}
-              alt=""
-              width={300}
-              height={450}
-              className={`mx-auto h-32 w-auto transition-all duration-700 ${
-                opened ? "animate-float scale-90 opacity-50" : "opacity-100"
-              }`}
-              style={{
-                filter: `drop-shadow(0 0 24px ${recv.color}aa)`,
-              }}
-            />
-            <div
-              className={`mt-4 transition-all duration-700 ${
-                opened
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
-            >
-              <p className="font-display text-pretty text-xl leading-relaxed italic text-moonlight md:text-2xl">
-                “{received.message}”
-              </p>
-              <p className="mt-4 text-[11px] tracking-wider text-moonlight/40 uppercase">
-                — Anonymous, somewhere on the tide
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <button
-            onClick={onAgain}
-            className="flex-1 rounded-full bg-seafoam py-3 font-semibold text-ocean-deep transition-all hover:scale-[1.02] active:scale-95"
+      <ParchmentSurface className="animate-scroll-unfold px-10 py-12 md:px-14 md:py-16">
+        <div className="text-center">
+          <p
+            className="font-display text-2xl leading-relaxed italic md:text-3xl"
+            style={{ color: "#3d1f0a" }}
           >
-            Release Another Bottle
-          </button>
-          <button
-            onClick={onAgain}
-            className="glass flex-1 rounded-full py-3 font-medium text-moonlight transition-colors hover:bg-white/10"
-          >
-            Sail Again
-          </button>
+            “{received.message}”
+          </p>
+          <p className="mt-6 font-mono text-[10px] tracking-[0.3em] text-[#7a3f2a]/80 uppercase">
+            — Anonymous, somewhere on the tide
+          </p>
         </div>
+      </ParchmentSurface>
+
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <button
+          onClick={onAgain}
+          className="flex-1 rounded-full px-6 py-3 font-bold text-white shadow-[0_10px_28px_rgba(122,63,42,0.4)] transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95"
+          style={{
+            background:
+              "linear-gradient(110deg,#a3552a 0%,#c44569 50%,#7a3f2a 100%)",
+          }}
+        >
+          Send Another Bottle
+        </button>
+        <button
+          onClick={onAgain}
+          className="flex-1 rounded-full border border-[#7a3f2a]/30 bg-[#fff4dd]/85 px-6 py-3 font-bold text-[#4a280f] hover:bg-[#fff4dd]"
+        >
+          Sail Again
+        </button>
       </div>
     </div>
-  );
-}
-
-function RegionBadge({ regionId }: { regionId: RegionId }) {
-  const r = getRegion(regionId);
-  return (
-    <span
-      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium"
-      style={{
-        borderColor: `${r.color}55`,
-        background: `${r.color}15`,
-        color: r.color,
-      }}
-    >
-      <span
-        className="h-2 w-2 rounded-full"
-        style={{ background: r.color, boxShadow: `0 0 10px ${r.color}` }}
-      />
-      {r.emoji} {r.name}
-    </span>
   );
 }
 
@@ -410,62 +433,60 @@ function GuardianModal({
 }) {
   if (!open || !analysis) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ocean-deep/70 px-4 py-6 backdrop-blur-md md:items-center">
-      <div className="glass-strong animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] p-8">
-        <div
-          className="absolute -top-24 -left-24 h-48 w-48 rounded-full opacity-60 blur-3xl"
-          style={{ background: "rgba(153,246,228,0.4)" }}
-        />
-        <div className="relative">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-healing/30 bg-healing/10 px-3 py-1 font-mono text-[10px] tracking-[0.25em] text-healing uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-healing shadow-[0_0_8px_var(--healing)]" />
-            Ocean Guardian
-          </div>
-          <h3 className="font-display text-2xl leading-snug italic text-moonlight md:text-3xl">
-            “This bottle may carry a storm. Would you like to soften its waves
-            before it sets sail?”
-          </h3>
-          <p className="mt-3 text-sm text-moonlight/60">
-            {analysis.safetyReason}
-          </p>
-
-          {analysis.rewriteSuggestion && (
-            <div className="mt-5 rounded-2xl border border-healing/20 bg-healing/5 p-4">
-              <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-healing uppercase">
-                Suggested rewrite
-              </div>
-              <p className="text-sm leading-relaxed text-moonlight/90 italic">
-                “{analysis.rewriteSuggestion}”
-              </p>
-            </div>
-          )}
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button
-              onClick={onAccept}
-              className="flex-1 rounded-full bg-seafoam py-3 font-semibold text-ocean-deep transition-all hover:scale-[1.02] active:scale-95"
-            >
-              Use this gentler version
-            </button>
-            <button
-              onClick={onClose}
-              className="glass flex-1 rounded-full py-3 font-medium text-moonlight transition-colors hover:bg-white/10"
-            >
-              Let me edit it myself
-            </button>
-          </div>
-          <p className="mt-4 text-center text-[11px] text-moonlight/40">
-            Your words are yours. The Guardian only ever invites — never blocks.
-          </p>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c4e7a]/40 px-4 py-6 backdrop-blur-md md:items-center">
+      <div className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] p-8"
+        style={{
+          background: "linear-gradient(160deg, rgba(255,255,255,0.95) 0%, rgba(255,243,224,0.92) 100%)",
+          border: "1.5px solid rgba(255,255,255,0.9)",
+          boxShadow: "0 22px 60px rgba(28,78,122,0.2)",
+        }}
+      >
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#6fc3b4]/40 bg-[#6fc3b4]/15 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.25em] text-[#2e8a78] uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#6fc3b4]" />
+          Ocean Guardian
         </div>
-      </div>
+        <h3 className="font-display text-2xl font-bold leading-snug italic text-[#1c4e7a] md:text-3xl">
+          “This bottle may carry a storm. Would you like to soften its waves before it sets sail?”
+        </h3>
+        <p className="mt-3 text-sm font-semibold text-[#1c4e7a]/70">
+          {analysis.safetyReason}
+        </p>
 
-      {/* Hidden but accessible: region legend for screen readers */}
-      <ul className="sr-only">
-        {REGIONS.map((r) => (
-          <li key={r.id}>{r.name}</li>
-        ))}
-      </ul>
+        {analysis.rewriteSuggestion && (
+          <div className="mt-5 rounded-2xl border border-[#6fc3b4]/30 bg-[#6fc3b4]/10 p-4">
+            <div className="mb-2 font-mono text-[10px] font-bold tracking-[0.25em] text-[#2e8a78] uppercase">
+              Suggested rewrite
+            </div>
+            <p className="text-sm leading-relaxed text-[#1c4e7a]/90 italic">
+              “{analysis.rewriteSuggestion}”
+            </p>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            onClick={onAccept}
+            className="flex-1 rounded-full bg-[#6fc3b4] py-3 font-bold text-[#1c4e7a] transition-all hover:scale-[1.02] active:scale-95"
+          >
+            Use this gentler version
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 rounded-full border border-[#1c4e7a]/15 bg-white/70 py-3 font-bold text-[#1c4e7a] hover:bg-white"
+          >
+            Let me edit it myself
+          </button>
+        </div>
+        <p className="mt-4 text-center text-[11px] font-semibold text-[#1c4e7a]/55">
+          Your words are yours. The Guardian only ever invites — never blocks.
+        </p>
+      </div>
     </div>
   );
 }
+
+function useUnusedFocusGuard() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => () => void ref.current, []);
+}
+void useUnusedFocusGuard;

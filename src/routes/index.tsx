@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { OceanScene, SiteNav } from "@/components/ocean-scene";
+import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
 import { REGIONS } from "@/lib/regions";
 import bottleShore from "@/assets/bottle-shore.jpg";
 import shoreCollage from "@/assets/shore-collage.jpg";
 import landingBottle from "@/assets/landing-bottle.jpg";
+import shellsFoam from "@/assets/shells-foam.jpg";
 import bottleImg from "@/assets/bottle-pastel.png";
 
 export const Route = createFileRoute("/")({
