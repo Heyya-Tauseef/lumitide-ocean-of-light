@@ -1,11 +1,13 @@
+import { Link } from "@tanstack/react-router";
 import beachVideo from "@/assets/beach-loop.mp4.asset.json";
 import beachPoster from "@/assets/beach-ref.jpg.asset.json";
 import logoMark from "@/assets/lumitide-mark.png";
 import bottleImg from "@/assets/bottle-pastel.png";
 
 /**
- * Photorealistic animated shoreline backdrop.
- * Bottles only appear in the foreground during the send/receive phases.
+ * Photorealistic animated shoreline backdrop, zoomed-out to show the full
+ * frame on every viewport. The pastel radial gradient fills any space around
+ * the video so wide / tall screens don't look cropped.
  */
 export function OceanScene({
   intensity = 1,
@@ -20,18 +22,17 @@ export function OceanScene({
       className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ocean-scene ocean-scene--${phase}`}
       style={{ opacity: intensity }}
     >
-      {/* Soft pastel sky/sand backdrop so the video can sit un-cropped */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 0%, #ffe8c9 0%, #ffd9b8 28%, #f9c9b0 55%, #f6b59a 100%)",
+            "radial-gradient(ellipse at 50% 0%, #ffe8c9 0%, #ffd9b8 30%, #f9c9b0 60%, #f6b59a 100%)",
         }}
       />
 
       <video
-        className="absolute inset-x-0 bottom-0 top-[12%] h-[88%] w-full object-cover"
-        style={{ objectPosition: "center 35%" }}
+        className="absolute inset-0 h-full w-full"
+        style={{ objectFit: "cover", objectPosition: "center 65%" }}
         src={(beachVideo as { url: string }).url}
         poster={(beachPoster as { url: string }).url}
         autoPlay
@@ -41,13 +42,9 @@ export function OceanScene({
         preload="auto"
       />
 
-      {/* Pastel sky band that fades into the top of the video to hide the seam */}
-      <div className="absolute inset-x-0 top-0 h-[28%] bg-[linear-gradient(180deg,rgba(255,232,201,1)_0%,rgba(255,232,201,0.85)_45%,rgba(255,232,201,0)_100%)]" />
+      <div className="absolute inset-x-0 top-0 h-[22%] bg-[linear-gradient(180deg,rgba(255,232,201,1)_0%,rgba(255,232,201,0.55)_55%,rgba(255,232,201,0)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,235,0.10)_0%,rgba(255,247,235,0)_30%,rgba(255,237,214,0.16)_100%)]" />
 
-      {/* Gentle warm wash for contrast */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,247,235,0.12)_0%,rgba(255,247,235,0)_30%,rgba(255,237,214,0.18)_100%)]" />
-
-      {/* Foreground bottle synchronized with send/receive phases */}
       {(phase === "sailing" || phase === "arriving") && (
         <img
           src={bottleImg}
@@ -64,8 +61,8 @@ export function OceanScene({
 export function SiteNav() {
   return (
     <nav className="fixed top-4 left-4 z-50 md:top-6 md:left-8">
-      <a
-        href="/"
+      <Link
+        to="/"
         className="group relative flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-transform hover:-rotate-1"
         style={{
           background:
@@ -87,7 +84,51 @@ export function SiteNav() {
         <span className="font-display text-2xl font-bold italic tracking-tight text-[#1c4e7a]">
           Lumitide
         </span>
-      </a>
+      </Link>
     </nav>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer
+      className="relative z-20 mt-12 px-6 pt-16 pb-6 text-center"
+      style={{
+        background:
+          "linear-gradient(180deg, rgba(255,232,201,0) 0%, #ffe8c9 22%, #ffd1c0 60%, #f4b8d0 100%)",
+      }}
+    >
+      <div className="mx-auto max-w-2xl">
+        <h2
+          className="font-display text-3xl font-bold italic md:text-4xl"
+          style={{ color: "#7a2f4f" }}
+        >
+          Ready to let your thoughts drift?
+        </h2>
+        <div className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <Link
+            to="/onboarding"
+            className="rounded-full px-10 py-4 font-bold text-white shadow-[0_14px_40px_rgba(231,111,81,0.55)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95"
+            style={{
+              background:
+                "linear-gradient(110deg,#f4a87e 0%,#e8748c 50%,#c9a0e6 100%)",
+            }}
+          >
+            ✶ Launch a Bottle
+          </Link>
+          <p className="text-sm font-bold tracking-wide text-[#7a2f4f]/75">
+            No accounts. No identities. Just feelings.
+          </p>
+        </div>
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center justify-between gap-3 border-t border-[#7a2f4f]/15 pt-5 md:flex-row">
+          <div className="font-display text-lg font-bold italic text-[#7a2f4f]">
+            Lumitide
+          </div>
+          <div className="font-mono text-[10px] tracking-[0.25em] text-[#7a2f4f]/55">
+            © 2026 Emotional Ocean Ecosystem
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }

@@ -241,6 +241,23 @@
   25% { opacity: 0.95; }
   100% { transform: translateY(80%) scaleY(0.6); opacity: 0; }
 }
+@keyframes scroll-roll-up {
+  0% { transform: scaleY(1) translateY(0); opacity: 1; }
+  60% { transform: scaleY(0.15) translateY(20%); opacity: 1; }
+  100% { transform: scaleY(0.05) translateY(40%); opacity: 0; }
+}
+@keyframes scroll-unfold {
+  0% { transform: scaleY(0.05); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes scroll-wiggle {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50% { transform: rotate(1.5deg) translateY(-4px); }
+}
+.animate-scroll-roll-up { animation: scroll-roll-up 1.2s ease-in forwards; transform-origin: top center; }
+.animate-scroll-unfold { animation: scroll-unfold 1.2s cubic-bezier(0.2,0.7,0.2,1) forwards; transform-origin: top center; }
+.animate-scroll-wiggle { animation: scroll-wiggle 2.8s ease-in-out infinite; }
 
 .animate-bottle-out { animation: bottle-out 2.4s cubic-bezier(0.5, 0, 0.7, 1) forwards; }
 .animate-bottle-in { animation: bottle-in 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) forwards; }
