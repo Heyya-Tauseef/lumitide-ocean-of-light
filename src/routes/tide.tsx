@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
 import { releaseBottle, type BottleAnalysis } from "@/lib/lumitide.functions";
 import { getRegion, type RegionId } from "@/lib/regions";
@@ -485,8 +485,5 @@ function GuardianModal({
   );
 }
 
-function useUnusedFocusGuard() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => () => void ref.current, []);
-}
-void useUnusedFocusGuard;
+
+
