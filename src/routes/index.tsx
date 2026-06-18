@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { OceanScene, SiteNav } from "@/components/ocean-scene";
+import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
 import { REGIONS } from "@/lib/regions";
 import bottleShore from "@/assets/bottle-shore.jpg";
 import shoreCollage from "@/assets/shore-collage.jpg";
 import landingBottle from "@/assets/landing-bottle.jpg";
+import shellsFoam from "@/assets/shells-foam.jpg";
 import bottleImg from "@/assets/bottle-pastel.png";
 
 export const Route = createFileRoute("/")({
@@ -63,7 +64,7 @@ function LandingPage() {
               className="bg-clip-text text-transparent"
               style={{
                 backgroundImage:
-                  "linear-gradient(110deg,#e76f51 0%,#e8748c 45%,#9a5fb8 100%)",
+                  "linear-gradient(110deg,#2e6a9b 0%,#1c4e7a 55%,#2e8a78 100%)",
               }}
             >
               drift beyond the horizon.
@@ -100,14 +101,22 @@ function LandingPage() {
         </div>
 
         {/* offset floating thumbnails — collaged, hand-placed feel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-40 md:block">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-44 md:block">
           <img
             src={bottleShore}
             alt=""
             loading="lazy"
             width={300}
             height={400}
-            className="absolute bottom-6 left-[6%] h-36 w-28 -rotate-6 rounded-2xl object-cover shadow-[0_18px_40px_rgba(28,78,122,0.25)] ring-4 ring-white/80"
+            className="absolute bottom-6 left-[5%] h-36 w-28 -rotate-6 rounded-2xl object-cover shadow-[0_18px_40px_rgba(28,78,122,0.25)] ring-4 ring-white/80"
+          />
+          <img
+            src={shellsFoam}
+            alt=""
+            loading="lazy"
+            width={300}
+            height={300}
+            className="absolute bottom-12 left-[28%] h-28 w-28 rotate-[8deg] rounded-2xl object-cover shadow-[0_18px_40px_rgba(28,78,122,0.25)] ring-4 ring-white/80"
           />
           <img
             src={shoreCollage}
@@ -197,8 +206,8 @@ function LandingPage() {
                 className="absolute left-2 top-0 h-[78%] w-[78%] -rotate-3 rounded-[2rem] object-cover shadow-[0_20px_50px_rgba(28,78,122,0.22)] ring-4 ring-white/85"
               />
               <img
-                src={bottleShore}
-                alt="A corked glass bottle resting in foam"
+                src={shellsFoam}
+                alt="Starfish and shells resting on warm sand"
                 width={600}
                 height={800}
                 loading="lazy"
@@ -280,46 +289,8 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* ───────────────────────── Footer ───────────────────────── */}
-      <footer
-        className="relative z-20 mt-12 px-6 py-24 text-center"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(255,232,201,0) 0%, #ffe8c9 18%, #ffd1c0 55%, #f4b8d0 100%)",
-        }}
-      >
-        <div className="mx-auto max-w-2xl">
-          <h2
-            className="font-display text-4xl font-bold italic md:text-5xl"
-            style={{ color: "#7a2f4f" }}
-          >
-            Ready to let your thoughts drift?
-          </h2>
-          <div className="mt-10 flex flex-col items-center justify-center gap-6 sm:flex-row">
-            <Link
-              to="/onboarding"
-              className="rounded-full px-12 py-5 font-bold text-white shadow-[0_14px_40px_rgba(231,111,81,0.55)] transition-all hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95"
-              style={{
-                background:
-                  "linear-gradient(110deg,#f4a87e 0%,#e8748c 50%,#c9a0e6 100%)",
-              }}
-            >
-              ✶ Launch a Bottle
-            </Link>
-            <p className="text-sm font-bold tracking-wide text-[#7a2f4f]/75">
-              No accounts. No identities. Just feelings.
-            </p>
-          </div>
-          <div className="mx-auto mt-20 flex max-w-3xl flex-col items-center justify-between gap-4 border-t border-[#7a2f4f]/15 pt-10 md:flex-row">
-            <div className="font-display text-xl font-bold italic text-[#7a2f4f]">
-              Lumitide
-            </div>
-            <div className="font-mono text-[10px] tracking-[0.25em] text-[#7a2f4f]/55">
-              © 2026 Emotional Ocean Ecosystem
-            </div>
-          </div>
-        </div>
-      </footer>
+      {/* ───────────────────────── Footer (shared) ───────────────────────── */}
+      <SiteFooter />
     </div>
   );
 }
