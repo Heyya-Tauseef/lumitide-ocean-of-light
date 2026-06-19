@@ -83,8 +83,6 @@ function OnboardingPage() {
           </div>
         </div>
       </main>
-
-      <SiteFooter />
     </div>
   );
 }
