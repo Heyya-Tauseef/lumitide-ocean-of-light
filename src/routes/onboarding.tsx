@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
+import { OceanScene, SiteNav } from "@/components/ocean-scene";
 import bottleImg from "@/assets/bottle-pastel.png";
-import shellArc from "@/assets/shell-arc.png";
+import shoreFrame from "@/assets/shore-frame.png";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -24,23 +24,26 @@ function OnboardingPage() {
       <SiteNav />
 
       <main className="relative z-20 flex min-h-screen items-center justify-center px-6 py-24">
-        {/* Left shell semicircle */}
+        {/* Left vertical shore frame */}
         <img
-          src={shellArc}
+          src={shoreFrame}
           alt=""
           aria-hidden
           loading="lazy"
-          className="pointer-events-none absolute left-[-14vw] top-1/2 hidden h-[88vh] w-auto opacity-90 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] md:block"
-          style={{ transform: "translateY(-50%) rotate(-10deg)" }}
+          width={540}
+          height={1536}
+          className="pointer-events-none absolute left-0 top-0 hidden h-screen w-auto opacity-95 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] lg:block"
         />
-        {/* Right shell semicircle (mirrored) */}
+        {/* Right vertical shore frame (mirrored) */}
         <img
-          src={shellArc}
+          src={shoreFrame}
           alt=""
           aria-hidden
           loading="lazy"
-          className="pointer-events-none absolute right-[-14vw] top-1/2 hidden h-[88vh] w-auto opacity-90 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] md:block"
-          style={{ transform: "translateY(-50%) scaleX(-1) rotate(-10deg)" }}
+          width={540}
+          height={1536}
+          className="pointer-events-none absolute right-0 top-0 hidden h-screen w-auto opacity-95 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] lg:block"
+          style={{ transform: "scaleX(-1)" }}
         />
 
         <div
@@ -80,8 +83,6 @@ function OnboardingPage() {
           </div>
         </div>
       </main>
-
-      <SiteFooter />
     </div>
   );
 }

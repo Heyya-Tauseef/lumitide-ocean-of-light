@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { OceanScene, SiteNav, SiteFooter } from "@/components/ocean-scene";
+import { OceanScene, SiteNav } from "@/components/ocean-scene";
 import { releaseBottle, type BottleAnalysis } from "@/lib/lumitide.functions";
 import { getRegion, type RegionId } from "@/lib/regions";
 import bottleImg from "@/assets/bottle-pastel.png";
@@ -164,7 +164,7 @@ function TidePage() {
         )}
       </main>
 
-      <SiteFooter />
+      
 
       <GuardianModal
         open={guardianOpen}
