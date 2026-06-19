@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OceanScene, SiteNav } from "@/components/ocean-scene";
 import bottleImg from "@/assets/bottle-pastel.png";
-import shoreFrame from "@/assets/shore-frame.png";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
