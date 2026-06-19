@@ -150,14 +150,13 @@ function LandingPage() {
             </p>
           </div>
 
-          {/* offset/zig-zag bento grid */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {/* equal-spacing bento grid */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-7">
             {REGIONS.map((r, i) => (
               <div
                 key={r.id}
                 className="group relative rounded-[1.75rem] p-7 transition-all hover:-translate-y-1"
                 style={{
-                  transform: `translateY(${i % 2 === 0 ? 0 : 24}px)`,
                   background:
                     "linear-gradient(160deg, rgba(255,255,255,0.92) 0%, rgba(255,243,224,0.85) 100%)",
                   border: "1.5px solid rgba(255,255,255,0.9)",
@@ -224,7 +223,16 @@ function LandingPage() {
               </span>
             </div>
 
-            <div className="space-y-10">
+            <div
+              className="space-y-8 rounded-[2rem] p-8 md:p-10"
+              style={{
+                background: "rgba(255,255,255,0.55)",
+                backdropFilter: "blur(18px) saturate(150%)",
+                WebkitBackdropFilter: "blur(18px) saturate(150%)",
+                border: "1.5px solid rgba(255,255,255,0.75)",
+                boxShadow: "0 18px 50px rgba(28,78,122,0.14), inset 0 1px 0 rgba(255,255,255,0.85)",
+              }}
+            >
               <Feature
                 index="01"
                 kicker="Core Innovation"
