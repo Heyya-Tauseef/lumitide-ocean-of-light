@@ -23,28 +23,6 @@ function OnboardingPage() {
       <SiteNav />
 
       <main className="relative z-20 flex min-h-screen items-center justify-center px-6 py-24">
-        {/* Left vertical shore frame */}
-        <img
-          src={shoreFrame}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          width={540}
-          height={1536}
-          className="pointer-events-none absolute left-0 top-0 hidden h-screen w-auto opacity-95 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] lg:block"
-        />
-        {/* Right vertical shore frame (mirrored) */}
-        <img
-          src={shoreFrame}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          width={540}
-          height={1536}
-          className="pointer-events-none absolute right-0 top-0 hidden h-screen w-auto opacity-95 drop-shadow-[0_20px_40px_rgba(28,78,122,0.18)] lg:block"
-          style={{ transform: "scaleX(-1)" }}
-        />
-
         <div
           className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2.5rem] p-10 text-center md:p-14"
           style={{
