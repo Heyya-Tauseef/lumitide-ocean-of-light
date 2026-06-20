@@ -9,6 +9,8 @@ import bottleImg from "@/assets/bottle-pastel.png";
 import scrollRolled from "@/assets/scroll-rolled.png";
 import parchment from "@/assets/parchment.jpg";
 
+declare const pendo: { track(name: string, props?: Record<string, unknown>): void } | undefined;
+
 export const Route = createFileRoute("/tide")({
   head: () => ({
     meta: [
@@ -96,9 +98,27 @@ function TidePage() {
     onSuccess: (result) => {
       setAnalysis(result.analysis);
       if (result.analysis.safetyVerdict === "soften") {
+        if (typeof pendo !== "undefined") {
+          pendo.track("guardian_intervention_triggered", {
+            message_length: message.length,
+            classified_region: result.analysis.region,
+            emotions: result.analysis.emotions.join(", "),
+            safety_reason: result.analysis.safetyReason,
+            has_rewrite_suggestion: Boolean(result.analysis.rewriteSuggestion),
+          });
+        }
         setGuardianOpen(true);
         setPhase("compose");
         return;
+      }
+      if (typeof pendo !== "undefined") {
+        pendo.track("bottle_released", {
+          message_length: message.length,
+          classified_region: result.analysis.region,
+          emotions: result.analysis.emotions.join(", "),
+          summary: result.analysis.summary,
+          received_region: result.receivedBottle?.region ?? "",
+        });
       }
       setPhase("sailing");
       window.setTimeout(() => setPhase("arriving"), 2400);
@@ -119,6 +139,14 @@ function TidePage() {
   }
 
   function acceptRewrite() {
+    if (typeof pendo !== "undefined") {
+      pendo.track("guardian_rewrite_accepted", {
+        classified_region: analysis?.region ?? "",
+        emotions: analysis?.emotions?.join(", ") ?? "",
+        original_message_length: message.length,
+        rewrite_message_length: analysis?.rewriteSuggestion?.length ?? 0,
+      });
+    }
     if (analysis?.rewriteSuggestion) setMessage(analysis.rewriteSuggestion);
     setGuardianOpen(false);
   }
@@ -152,7 +180,16 @@ function TidePage() {
             sentRegion={analysis.region}
             received={received}
             opened={opened}
-            onOpen={() => setOpened(true)}
+            onOpen={() => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("received_bottle_opened", {
+                  sent_region: analysis?.region ?? "",
+                  received_region: received?.region ?? "",
+                  received_message_length: received?.message?.length ?? 0,
+                });
+              }
+              setOpened(true);
+            }}
             onAgain={reset}
           />
         )}
@@ -169,7 +206,17 @@ function TidePage() {
       <GuardianModal
         open={guardianOpen}
         analysis={analysis}
-        onClose={() => setGuardianOpen(false)}
+        onClose={() => {
+          if (typeof pendo !== "undefined") {
+            pendo.track("guardian_rewrite_declined", {
+              classified_region: analysis?.region ?? "",
+              emotions: analysis?.emotions?.join(", ") ?? "",
+              safety_reason: analysis?.safetyReason ?? "",
+              message_length: message.length,
+            });
+          }
+          setGuardianOpen(false);
+        }}
         onAccept={acceptRewrite}
       />
     </div>
