@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "An anonymous AI-powered safe space. Send a thought as a glowing bottle into a bioluminescent sea — and receive one back, gently matched to your feelings.",
       },
       { name: "author", content: "Lumitide" },
-      { property: "og:title", content: "Lumitide" },
+      { property: "og:title", content: "Lumitide — Where gentle thoughts drift beyond the horizon" },
       {
         property: "og:description",
         content:
@@ -92,6 +92,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Lumitide — Where gentle thoughts drift beyond the horizon" },
+      { name: "description", content: "Lumitide is an anonymous AI-powered web app for emotional wellness, offering a magical ocean sanctuary." },
+      { property: "og:description", content: "Lumitide is an anonymous AI-powered web app for emotional wellness, offering a magical ocean sanctuary." },
+      { name: "twitter:description", content: "Lumitide is an anonymous AI-powered web app for emotional wellness, offering a magical ocean sanctuary." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f273fe8d-cba8-4e18-96b6-a5c36b841491/id-preview-4aac51b7--78d19f39-0d98-403f-b544-fb2ab10365fc.lovable.app-1781868347334.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f273fe8d-cba8-4e18-96b6-a5c36b841491/id-preview-4aac51b7--78d19f39-0d98-403f-b544-fb2ab10365fc.lovable.app-1781868347334.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
