@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import beachVideo from "@/assets/beach-loop.mp4.asset.json";
-import beachPoster from "@/assets/beach-ref.jpg.asset.json";
+const beachVideo = "/beach-loop.mp4";
+const beachPoster = "/beach-ref.jpg";
 import logoMark from "@/assets/lumitide-mark.png";
 import bottleImg from "@/assets/bottle-pastel.png";
 
@@ -33,8 +33,8 @@ export function OceanScene({
       <video
         className="absolute inset-0 h-full w-full"
         style={{ objectFit: "cover", objectPosition: "center 65%" }}
-        src={(beachVideo as { url: string }).url}
-        poster={(beachPoster as { url: string }).url}
+        src={beachVideo}
+        poster={beachPoster}
         autoPlay
         muted
         loop
